@@ -46,6 +46,17 @@
           "imageWidth": 180
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "cd8fea55-a025-4de3-9308-d64cf749e94d"
+      }
+    },
+    "owner": "kazeemquadri01"
   }
 }
