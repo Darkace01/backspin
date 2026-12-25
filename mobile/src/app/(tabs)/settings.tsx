@@ -108,6 +108,7 @@ export default painted(paints.settings, function Settings() {
       <View style={[styles.section, { backgroundColor: theme.card }]}>
         <T kind="heading">Your account</T>
         <Button label="Show me around again" onPress={() => router.push('/tour')} />
+        <Button label="Privacy policy" icon="link" onPress={() => void Linking.openURL('https://darkace01.github.io/backspin/privacy/')} />
         <Button label="Check Spotify now" disabled={busy !== null} onPress={() => void actions.sync()} />
         <Button label="Disconnect and delete my data" onPress={disconnect} />
       </View>
