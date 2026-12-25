@@ -51,6 +51,14 @@ cd android
 
 The APK is written to `app\build\outputs\apk\release` and the AAB to `app\build\outputs\bundle\release`. Both are signed with the debug key: the APK is for your own phones, and the AAB needs your own upload key before the Play Store accepts it.
 
+To sign the AAB for the Play Store, copy it to `builds\backspin.aab` and run this from the project folder:
+
+```
+powershell -ExecutionPolicy Bypass -File mobile\scripts\sign.ps1
+```
+
+The first run creates your upload key in your home folder and asks you to choose a password. Back up both, and never commit the key. Upload `builds\backspin-play.aab`.
+
 For iPhone, run `npm run eas -- build --platform ios --profile preview` (needs a paid Apple Developer account).
 
 Use these scripts rather than `eas` directly: they include the `shared/` folder in the upload.
