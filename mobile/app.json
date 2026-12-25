@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "Backspin",
+    "slug": "backspin",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.backspin.mobile"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#f57a2c",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "app.backspin.mobile"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "scheme": "backspin",
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-font",
+      "expo-image",
+      "expo-sharing",
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "Shake your phone to jump to a surprise year."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "backgroundColor": "#f57a2c",
+          "imageWidth": 180
+        }
+      ]
+    ]
+  }
+}

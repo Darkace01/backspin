@@ -1,0 +1,7 @@
+node_modules
+dist
+builds
+.claude
+.env
+.env.*
+!.env.example
