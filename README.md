@@ -17,6 +17,10 @@ A music time machine for Spotify: browse by year and season, explore every song 
 
 Playback goes through the Spotify app and needs Spotify Premium.
 
+## Download
+
+Get `backspin.apk` from the [latest release](https://github.com/Darkace01/backspin/releases/latest) and open it on your Android phone. You need Spotify Premium and the Spotify app. For now, the developer has to add your Spotify account before you can sign in.
+
 ## Mobile app
 
 Copy `mobile/.env.example` to `mobile/.env` and put your Spotify Client ID in it before you build. Git ignores `.env`. Never put the Client Secret in this file: the app does not need it.
@@ -37,6 +41,14 @@ npm run build:android
 Git ignores `.env`, so it is not uploaded. Add `EXPO_PUBLIC_SPOTIFY_CLIENT_ID` to the preview environment with `npm run eas -- env:create` first.
 
 Expo builds it online and gives you a link and QR code. Open it on the phone to install. The app then runs on its own, without your computer.
+
+### Release on GitHub
+
+Pushing app changes to `main` runs `.github/workflows/release.yml`, which tests the app, builds a signed APK and publishes a release. To start one yourself, open **Actions**, choose **Release Android app**, then **Run workflow**.
+
+It needs one repository secret, `EXPO_TOKEN`: an access token from https://expo.dev/settings/access-tokens. The signing key and Client ID stay in your Expo account.
+
+To name a new version, change `version` in `mobile/app.json`. Otherwise the release gets a build number, such as `v1.1.0-build.7`.
 
 ### Build the APK on Windows without Expo
 

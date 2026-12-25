@@ -1,0 +1,100 @@
+name: Release Android app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - mobile/**
+      - shared/**
+      - '!mobile/store/**'
+      - '!**/*.md'
+      - '!**/*.test.ts'
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: What changed (leave empty to use the commit messages)
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - name: Check the Expo token
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Add a repository secret named EXPO_TOKEN with an Expo access token, then run this again."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Test
+        run: |
+          npm ci
+          npm test
+          npm --prefix mobile ci
+          npm --prefix mobile run typecheck
+
+      - name: Name the release
+        id: version
+        run: |
+          base=$(node -p "require('./mobile/app.json').expo.version")
+          tag="v$base"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            tag="v$base-build.$GITHUB_RUN_NUMBER"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Build the APK
+        run: node mobile/scripts/eas.js build --local --platform android --profile github --non-interactive --output "$RUNNER_TEMP/backspin.apk"
+
+      - name: Check the signature
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs "$RUNNER_TEMP/backspin.apk" | tee certs.txt
+          if grep -q "CN=Android Debug" certs.txt; then
+            echo "::error::The APK is signed with the test key."
+            exit 1
+          fi
+
+      - name: Publish the release
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          previous=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          {
+            echo "## What changed"
+            if [ -n "$NOTES" ]; then
+              printf '%s\n' "$NOTES"
+            else
+              git log --no-merges --pretty='- %s' ${previous:+"$previous"..}HEAD
+            fi
+            echo
+            cat mobile/store/release-footer.md
+          } > notes.md
+          gh release create "$TAG" "$RUNNER_TEMP/backspin.apk" --target "$GITHUB_SHA" --title "Backspin ${TAG#v}" --notes-file notes.md --latest
