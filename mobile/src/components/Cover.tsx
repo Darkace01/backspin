@@ -1,13 +1,19 @@
 import { Image } from 'expo-image'
 import { memo } from 'react'
-import { View } from 'react-native'
+import { useWindowDimensions, View } from 'react-native'
 import { SvgXml } from 'react-native-svg'
 import { useTheme } from '../lib/theme'
 
 const INLINE = 'data:image/svg+xml,'
 
-export const Cover = memo(function Cover({ src, size, radius = 5 }: { src?: string; size: number; radius?: number }) {
+export const useArtRadius = () => {
+  const { width, height } = useWindowDimensions()
+  return Math.min(width, height) >= 600 ? 8 : 4
+}
+
+export const Cover = memo(function Cover({ src, size }: { src?: string; size: number }) {
   const theme = useTheme()
+  const radius = useArtRadius()
   const box = { width: size, height: size, borderRadius: radius, overflow: 'hidden' as const }
   if (!src) return <View style={[box, { backgroundColor: theme.line }]} />
   if (src.startsWith(INLINE)) {

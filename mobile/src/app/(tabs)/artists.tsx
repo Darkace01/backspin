@@ -4,6 +4,7 @@ import { FlatList, Pressable, StyleSheet, useWindowDimensions, View } from 'reac
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { likedArtists, normalise } from '../../../../shared/tracks'
 import { Cover } from '../../components/Cover'
+import { SpotifyCredit, SpotifyLink } from '../../components/Spotify'
 import { Chips, Empty, Field, GUTTER, painted, T } from '../../components/ui'
 import { useApp } from '../../lib/app'
 import { haptics } from '../../lib/haptics'
@@ -12,31 +13,37 @@ import { useScrollTicks } from '../../lib/useScrollTicks'
 
 type LikedArtist = ReturnType<typeof likedArtists>[number]
 type Role = 'any' | 'lead' | 'featured'
-const CAPTION = 62
+const CAPTION = 76
+const INSET = 10
 type Sort = 'songs' | 'recent' | 'name'
 
 const ArtistTile = memo(function ArtistTile({ artist, size }: { artist: LikedArtist; size: number }) {
   const theme = paintFor(artist.id)
   return (
     <Paint value={theme}>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => {
-          haptics.tap()
-          router.push(`/artist/${artist.id}`)
-        }}
-        style={({ pressed }) => [styles.tile, { width: size, height: size + CAPTION, backgroundColor: theme.bg, opacity: pressed ? 0.75 : 1 }]}
-      >
-        <Cover src={artist.image} size={size} radius={0} />
-        <View style={styles.caption}>
-          <T kind="heading" numberOfLines={1} style={{ fontSize: 17, lineHeight: 22 }}>
-            {artist.name}
-          </T>
-          <T kind="small" numberOfLines={1}>
-            {[artist.lead && `${artist.lead} liked`, artist.featured && `${artist.featured} as a guest`].filter(Boolean).join(', ')}
-          </T>
+      <View style={[styles.tile, { width: size, backgroundColor: theme.bg }]}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            haptics.tap()
+            router.push(`/artist/${artist.id}`)
+          }}
+          style={({ pressed }) => [{ padding: INSET, paddingBottom: 0, height: size - INSET + CAPTION, opacity: pressed ? 0.75 : 1 }]}
+        >
+          <Cover src={artist.image} size={size - INSET * 2} />
+          <View style={styles.caption}>
+            <T kind="heading" numberOfLines={1} style={{ fontSize: 17, lineHeight: 22 }}>
+              {artist.name}
+            </T>
+            <T kind="small" numberOfLines={2} style={{ lineHeight: 17 }}>
+              {[artist.lead && `${artist.lead} liked`, artist.featured && `${artist.featured} as a guest`].filter(Boolean).join(', ')}
+            </T>
+          </View>
+        </Pressable>
+        <View style={styles.link}>
+          <SpotifyLink path={`artist/${artist.id}`} name={artist.name} />
         </View>
-      </Pressable>
+      </View>
     </Paint>
   )
 })
@@ -83,6 +90,7 @@ export default painted(paints.artists, function Artists() {
           <T muted>
             {artists.length.toLocaleString('en')} artists across {liked.length.toLocaleString('en')} songs you like.
           </T>
+          <SpotifyCredit />
           <Field placeholder="Find an artist" value={text} onChangeText={setText} accessibilityLabel="Find an artist" />
           <Chips
             value={role}
@@ -122,5 +130,6 @@ const styles = StyleSheet.create({
   head: { paddingHorizontal: GUTTER, gap: 12, paddingBottom: 12 },
   pair: { paddingHorizontal: GUTTER, gap: 12, marginBottom: 12 },
   tile: { borderRadius: 26, overflow: 'hidden' },
-  caption: { paddingHorizontal: 14, height: CAPTION, justifyContent: 'center' },
+  caption: { paddingLeft: 2, paddingRight: 26, height: CAPTION, justifyContent: 'center' },
+  link: { position: 'absolute', right: 3, bottom: (CAPTION - 44) / 2 },
 })

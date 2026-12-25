@@ -9,6 +9,7 @@ import { haptics } from '../lib/haptics'
 import { ERAS, fonts, Paint, useTheme, type Theme } from '../lib/theme'
 import { GrowBar } from './Charts'
 import { Cover } from './Cover'
+import { SpotifyLink } from './Spotify'
 import { Button, GUTTER, Icon, T } from './ui'
 
 const number = (n: number) => n.toLocaleString('en')
@@ -41,18 +42,16 @@ export function Rail<Item>({ items, width, render }: { items: Item[]; width: num
   )
 }
 
-function Disc({ size, label, children }: { size: number; label: string; children?: ReactNode }) {
+function Disc({ size, label }: { size: number; label: string }) {
   const theme = useTheme()
   const centre = size * 0.62
   return (
     <View style={[styles.disc, { width: size, height: size, borderRadius: size / 2, backgroundColor: theme.ink }]}>
       <View style={[styles.groove, { inset: size * 0.07, borderRadius: size, borderColor: theme.muted }]} />
       <View style={[styles.disc, { width: centre, height: centre, borderRadius: centre / 2, backgroundColor: theme.bg }]}>
-        {children ?? (
-          <T numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: fonts.display, fontSize: size * 0.2, lineHeight: size * 0.3 }}>
-            {label}
-          </T>
-        )}
+        <T numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: fonts.display, fontSize: size * 0.2, lineHeight: size * 0.3 }}>
+          {label}
+        </T>
       </View>
     </View>
   )
@@ -81,9 +80,12 @@ export function Milestones({ marks, next, tracks }: { marks: { count: number; pl
                 {play.name}
               </T>
               <T numberOfLines={1}>{play.artist}</T>
-              <T kind="small" muted style={{ marginTop: 'auto' }}>
-                {new Date(play.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-              </T>
+              <View style={[styles.row, { marginTop: 'auto' }]}>
+                <T kind="small" muted style={{ flex: 1 }}>
+                  {new Date(play.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+                </T>
+                {play.trackId !== '' && <SpotifyLink path={`track/${play.trackId}`} name={play.name} />}
+              </View>
               {track && <Button icon="play" label="Play it" onPress={() => void player.play([track])} />}
             </>
           )
@@ -111,7 +113,7 @@ export function OnThisDay({ days, now, tracks }: { days: { year: number; songs: 
             </View>
             {songs.map((song, i) => (
               <View key={song.key} style={styles.row}>
-                <Cover src={tracks.get(song.trackId)?.album.image} size={i === 0 ? 72 : 44} radius={i === 0 ? 14 : 9} />
+                <Cover src={tracks.get(song.trackId)?.album.image} size={i === 0 ? 72 : 44} />
                 <View style={{ flex: 1 }}>
                   <T kind="strong" numberOfLines={i === 0 ? 2 : 1}>
                     {song.name}
@@ -120,6 +122,7 @@ export function OnThisDay({ days, now, tracks }: { days: { year: number; songs: 
                     {song.detail}
                   </T>
                 </View>
+                {song.trackId !== '' && <SpotifyLink path={`track/${song.trackId}`} name={song.name} />}
               </View>
             ))}
             {playable.length > 0 && <Button icon="play" label="Play that day" style={{ marginTop: 'auto' }} onPress={() => void player.play(playable)} />}
@@ -137,15 +140,9 @@ export function TeamUps({ duos }: { duos: TeamUp[] }) {
       width={230}
       render={({ names, songs, tracks }) => (
         <>
-          <View style={{ flexDirection: 'row', height: 112 }}>
-            <Disc size={112} label="">
-              <Cover src={tracks[0]?.album.image} size={70} radius={35} />
-            </Disc>
-            <View style={{ marginLeft: -34 }}>
-              <Disc size={112} label={String(songs)}>
-                {tracks[1] ? <Cover src={tracks[1].album.image} size={70} radius={35} /> : undefined}
-              </Disc>
-            </View>
+          <View style={{ flexDirection: 'row', gap: 10, height: 92 }}>
+            <Cover src={tracks[0]?.album.image} size={92} />
+            {tracks[1] ? <Cover src={tracks[1].album.image} size={92} /> : <Disc size={92} label={String(songs)} />}
           </View>
           <T kind="heading" numberOfLines={2} style={{ fontSize: 20, lineHeight: 26 }}>
             {names[0]}
@@ -169,7 +166,7 @@ export function SeasonCards({ seasons, tracks }: { seasons: { season: Season; ho
             <T kind="strong" style={{ flex: 1 }}>
               {SEASON_LABEL[season]}
             </T>
-            <Cover src={tracks.get(song.trackId)?.album.image} size={34} radius={8} />
+            <Cover src={tracks.get(song.trackId)?.album.image} size={34} />
           </View>
           <T kind="heading" numberOfLines={2} style={{ fontSize: 18, lineHeight: 24 }}>
             {artist.name}
@@ -177,7 +174,10 @@ export function SeasonCards({ seasons, tracks }: { seasons: { season: Season; ho
           <T kind="small" numberOfLines={2}>
             {song.name}
           </T>
-          <T kind="small" muted>{`${number(Math.round(hours))} hours`}</T>
+          <View style={styles.row}>
+            <T kind="small" muted style={{ flex: 1 }}>{`${number(Math.round(hours))} hours`}</T>
+            {song.trackId !== '' && <SpotifyLink path={`track/${song.trackId}`} name={song.name} />}
+          </View>
         </View>
       ))}
     </View>
@@ -210,7 +210,7 @@ export function LostFavourites({ songs, tracks }: { songs: (Ranked & { days: num
     <View style={{ gap: 12 }}>
       {songs.map((song) => (
         <View key={song.key} style={styles.row}>
-          <Cover src={tracks.get(song.trackId)?.album.image} size={50} radius={10} />
+          <Cover src={tracks.get(song.trackId)?.album.image} size={50} />
           <View style={{ flex: 1 }}>
             <T kind="strong" numberOfLines={1}>
               {song.name}
@@ -220,6 +220,7 @@ export function LostFavourites({ songs, tracks }: { songs: (Ranked & { days: num
             </T>
           </View>
           <T kind="small">{`${number(song.days)} days ago`}</T>
+          {song.trackId !== '' && <SpotifyLink path={`track/${song.trackId}`} name={song.name} />}
         </View>
       ))}
     </View>

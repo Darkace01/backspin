@@ -5,6 +5,7 @@ import type { Track } from '../../../shared/types'
 import { actions } from '../lib/app'
 import { haptics } from '../lib/haptics'
 import { useTheme } from '../lib/theme'
+import { SpotifyLink, SpotifyLogo } from './Spotify'
 import { Button, Field, GUTTER, Icon, IconButton, T } from './ui'
 
 export interface PlaylistDraft {
@@ -42,6 +43,9 @@ export function PlaylistSheet({ draft, onClose }: { draft: PlaylistDraft | null;
         <T kind="small" muted>
           {chosen.length} {chosen.length === 1 ? 'song' : 'songs'}. Tap any you don't want.
         </T>
+        <View style={{ marginLeft: -12 }}>
+          <SpotifyLogo />
+        </View>
         <FlatList
           data={draft?.tracks ?? []}
           keyExtractor={(t, i) => `${t.id}-${i}`}
@@ -49,6 +53,7 @@ export function PlaylistSheet({ draft, onClose }: { draft: PlaylistDraft | null;
           renderItem={({ item }) => {
             const on = !removed.has(item.id)
             return (
+              <View style={styles.line}>
               <Pressable
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: on }}
@@ -70,6 +75,8 @@ export function PlaylistSheet({ draft, onClose }: { draft: PlaylistDraft | null;
                   </T>
                 </View>
               </Pressable>
+              <SpotifyLink path={`track/${item.id}`} name={item.name} />
+              </View>
             )
           }}
         />
@@ -102,6 +109,7 @@ export function PlaylistSheet({ draft, onClose }: { draft: PlaylistDraft | null;
 const styles = StyleSheet.create({
   sheet: { flex: 1, paddingHorizontal: GUTTER, gap: 12 },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  pick: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 8 },
+  line: { flexDirection: 'row', alignItems: 'center' },
+  pick: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 8 },
   box: { width: 24, height: 24, borderRadius: 7, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
 })

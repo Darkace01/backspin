@@ -3,8 +3,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native'
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '../lib/theme'
-import { Cover } from './Cover'
-import { GUTTER, RoundButton, T } from './ui'
+import { GUTTER, Icon, RoundButton, T } from './ui'
 
 const NAME = 74
 const BAR = 66
@@ -32,12 +31,11 @@ export function ArtistHeader({ name, image, scroll, onBack }: { name: string; im
     const pulled = Math.max(0, -scroll.value)
     const scale = 1 + (small - 1) * at + pulled / photo
     return {
-      borderRadius: (at * 14) / scale,
+      borderRadius: (at * 4) / scale,
       transform: [
         { translateX: at * (left + THUMB / 2 - width / 2) },
         { translateY: at * (top + 10 + THUMB / 2 - photo / 2) + pulled / 2 },
-        { scaleX: scale * (1 + (photo / width - 1) * at) },
-        { scaleY: scale },
+        { scale },
       ],
     }
   })
@@ -57,14 +55,8 @@ export function ArtistHeader({ name, image, scroll, onBack }: { name: string; im
       <View pointerEvents="none" style={{ height: bar, backgroundColor: theme.bg }}>
         <Animated.View style={[styles.edge, { backgroundColor: theme.line }, edge]} />
       </View>
-      <Animated.View pointerEvents="none" style={[styles.photo, { width, height: photo, backgroundColor: theme.surface }, picture]}>
-        {image?.startsWith('data:') ? (
-          <View style={{ transform: [{ scale: width / photo }] }}>
-            <Cover src={image} size={photo} radius={0} />
-          </View>
-        ) : (
-          image && <Image source={image} style={StyleSheet.absoluteFill} contentFit="cover" transition={220} />
-        )}
+      <Animated.View pointerEvents="none" style={[styles.photo, { left: (width - photo) / 2, width: photo, height: photo, backgroundColor: theme.surface }, picture]}>
+        {image ? <Image source={image} style={StyleSheet.absoluteFill} contentFit="contain" transition={220} /> : <Icon name="people" size={photo * 0.4} color={theme.muted} />}
       </Animated.View>
       <Animated.View pointerEvents="none" style={[styles.name, { width: width - GUTTER * 2 }, title]}>
         <T kind="title" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 40, lineHeight: 52 }}>
@@ -81,6 +73,6 @@ export function ArtistHeader({ name, image, scroll, onBack }: { name: string; im
 const styles = StyleSheet.create({
   layer: { position: 'absolute', left: 0, right: 0, top: 0 },
   edge: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 1 },
-  photo: { position: 'absolute', left: 0, top: 0, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  photo: { position: 'absolute', top: 0, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   name: { position: 'absolute', left: 0, top: 0, transformOrigin: 'left top' },
 })

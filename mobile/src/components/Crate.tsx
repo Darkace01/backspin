@@ -1,39 +1,29 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native'
 import Animated, {
-  Extrapolation,
   FadeInRight,
-  interpolate,
   useAnimatedReaction,
   useAnimatedScrollHandler,
-  useAnimatedStyle,
   useSharedValue,
-  type SharedValue,
 } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import type { Track } from '../../../shared/types'
 import { actions, player, useApp, usePlayer } from '../lib/app'
 import { haptics } from '../lib/haptics'
 import { useTheme } from '../lib/theme'
-import { Cover } from './Cover'
+import { Cover, useArtRadius } from './Cover'
+import { SpotifyCredit } from './Spotify'
 import { GUTTER, RoundButton, T } from './ui'
 
-function Sleeve({ track, index, size, scroll, onPress }: { track: Track; index: number; size: number; scroll: SharedValue<number>; onPress: () => void }) {
-  const style = useAnimatedStyle(() => {
-    const offset = index - scroll.value / size
-    return {
-      transform: [
-        { perspective: 700 },
-        { rotateY: `${interpolate(offset, [-1, 0, 1], [38, 0, -38], Extrapolation.CLAMP)}deg` },
-        { scale: interpolate(Math.abs(offset), [0, 1], [1, 0.84], Extrapolation.CLAMP) },
-      ],
-    }
-  })
+const GAP = 18
+
+function Sleeve({ track, size, onPress }: { track: Track; size: number; onPress: () => void }) {
+  const radius = useArtRadius()
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Play ${track.name}, ${track.artists[0]?.name ?? ''}`}>
-      <Animated.View style={[styles.sleeve, style]}>
-        <Cover src={track.album.image} size={size} radius={14} />
-      </Animated.View>
+      <View style={[styles.sleeve, { borderRadius: radius }]}>
+        <Cover src={track.album.image} size={size - GAP} />
+      </View>
     </Pressable>
   )
 }
@@ -83,7 +73,7 @@ export function Crate({ tracks, count, onNearEnd }: { tracks: Track[]; count: nu
         contentContainerStyle={{ paddingHorizontal: (width - size) / 2 }}
       >
         {shown.map((item, i) => (
-          <Sleeve key={item.id} track={item} index={i} size={size} scroll={scroll} onPress={() => play(i)} />
+          <Sleeve key={item.id} track={item} size={size} onPress={() => play(i)} />
         ))}
       </Animated.ScrollView>
       <View style={styles.caption}>
@@ -98,13 +88,16 @@ export function Crate({ tracks, count, onNearEnd }: { tracks: Track[]; count: nu
         </View>
         <RoundButton name={playing ? 'pause' : 'play'} on={loaded === track.id} label={playing ? 'Pause' : 'Play'} onPress={() => play(Math.min(front, last))} />
       </View>
+      <View style={{ paddingHorizontal: GUTTER }}>
+        <SpotifyCredit path={`track/${track.id}`} />
+      </View>
     </Animated.View>
   )
 }
 
 const styles = StyleSheet.create({
   crate: { gap: 16, paddingBottom: 18 },
-  sleeve: { borderRadius: 14, boxShadow: '0px 8px 18px rgba(30,5,10,0.28)' },
+  sleeve: { marginHorizontal: GAP / 2, boxShadow: '0px 8px 18px rgba(30,5,10,0.28)' },
   caption: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: GUTTER },
   words: { flex: 1, minWidth: 0 },
 })

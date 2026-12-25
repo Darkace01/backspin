@@ -9,6 +9,7 @@ import type { ArtistCatalogue, Track } from '../../../../shared/types'
 import { ArtistHeader, useArtistHeader } from '../../components/ArtistHeader'
 import { Dock } from '../../components/Dock'
 import { PlaylistSheet, type PlaylistDraft } from '../../components/PlaylistSheet'
+import { SpotifyCredit } from '../../components/Spotify'
 import { ROW_HEIGHT, TrackRow } from '../../components/TrackRow'
 import { Button, Chips, Empty, GUTTER, T } from '../../components/ui'
 import { actions, player, useApp } from '../../lib/app'
@@ -109,7 +110,6 @@ export default function Artist() {
       if (before !== null && notch !== before) scheduleOnRN(haptics.scroll)
     },
   )
-  const cover = (likedHere.find((t) => roleOf(t, id) === 'lead') ?? base[0])?.album.image?.replace('ab67616d00001e02', 'ab67616d0000b273')
   const lead = base.filter((t) => roleOf(t, id) === 'lead').length
   const accent = theme.ink
   const renderItem = useCallback(({ item }: { item: Track }) => <TrackRow track={item} accent={accent} onPlay={play} />, [accent, play])
@@ -131,6 +131,7 @@ export default function Artist() {
         initialNumToRender={9}
         ListHeaderComponent={
           <View style={styles.head}>
+            <SpotifyCredit path={`artist/${id}`} />
             <T kind="small" muted>
               You like {base.filter((t) => likedIds.has(t.id)).length} of {base.length.toLocaleString('en')} songs loaded.
             </T>
@@ -200,7 +201,7 @@ export default function Artist() {
           ) : undefined
         }
       />
-      <ArtistHeader name={name} image={photo ?? cover} scroll={scroll} onBack={() => router.back()} />
+      <ArtistHeader name={name} image={photo ?? undefined} scroll={scroll} onBack={() => router.back()} />
       <Dock bottom={insets.bottom + 8} />
       <PlaylistSheet draft={draft} onClose={() => setDraft(null)} />
     </View>

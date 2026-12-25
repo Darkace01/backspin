@@ -1,14 +1,14 @@
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { Linking, StyleSheet, useWindowDimensions, View, type GestureResponderEvent } from 'react-native'
-import Animated, { FadeIn, FadeInRight, useAnimatedStyle, withTiming } from 'react-native-reanimated'
+import { StyleSheet, useWindowDimensions, View, type GestureResponderEvent } from 'react-native'
+import Animated, { FadeInRight, useAnimatedStyle, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { releaseYear } from '../../../shared/seasons'
-import { spotifyLink } from '../../../shared/spotify'
 import { duration } from '../../../shared/tracks'
 import { ToastView } from '../components/Dock'
 import { SleeveSwipe } from '../components/SleeveSwipe'
-import { Button, Empty, GUTTER, IconButton, RoundButton, T } from '../components/ui'
+import { SpotifyCredit } from '../components/Spotify'
+import { Empty, GUTTER, IconButton, RoundButton, T } from '../components/ui'
 import { actions, player, useApp, usePlayer } from '../lib/app'
 import { haptics } from '../lib/haptics'
 import { useShade } from '../lib/mode'
@@ -32,7 +32,7 @@ export default function Player() {
   const clamp = (ms: number) => Math.min(length, Math.max(0, ms))
   const shown = scratch ?? position
   const bar = useAnimatedStyle(() => ({ width: withTiming(`${length ? (shown / length) * 100 : 0}%`, { duration: scratch === null ? 450 : 60 }) }))
-  const cover = Math.min(width - GUTTER * 2, Math.max(130, height - insets.top - insets.bottom - 410))
+  const cover = Math.min(width - GUTTER * 2, Math.max(130, height - insets.top - insets.bottom - 460))
 
   const drag = (event: GestureResponderEvent) => setScratch(clamp((event.nativeEvent.locationX / barWidth) * length))
   const drop = () => {
@@ -55,7 +55,7 @@ export default function Player() {
         <Empty>Nothing is playing. Pick a song to start.</Empty>
       ) : (
         <>
-          <SleeveSwipe id={track.id} image={track.album.image} size={cover} playing={playing} onNext={player.next} onPrevious={player.previous} />
+          <SleeveSwipe id={track.id} image={track.album.image} size={cover} onNext={player.next} onPrevious={player.previous} />
           <Animated.View key={track.id} entering={FadeInRight.duration(260)} style={styles.track}>
             <View style={{ flex: 1 }}>
               <T kind="title" numberOfLines={2} style={{ fontSize: 28, lineHeight: 35 }}>
@@ -114,16 +114,10 @@ export default function Player() {
             <IconButton name="next" size={32} color={theme.ink} label="Next song" onPress={player.next} />
             <RoundButton size={48} name="plus" label="Add to mixtape" onPress={() => actions.addToMixtape([track])} />
           </View>
-          <View style={styles.foot}>
-            <T kind="small" muted numberOfLines={1} style={{ flex: 1 }}>
-              {following ? `Next: ${following.name}` : 'Last song in the queue'}
-            </T>
-            {spotifyLink(track) && (
-              <Animated.View entering={FadeIn}>
-                <Button label="Open in Spotify" icon="link" onPress={() => void Linking.openURL(spotifyLink(track)!)} />
-              </Animated.View>
-            )}
-          </View>
+          <T kind="small" muted numberOfLines={1}>
+            {following ? `Next: ${following.name}` : 'Last song in the queue'}
+          </T>
+          <SpotifyCredit path={`track/${track.id}`} />
         </>
       )}
       <ToastView />
@@ -141,5 +135,4 @@ const styles = StyleSheet.create({
   times: { flexDirection: 'row', justifyContent: 'space-between' },
   figures: { fontVariant: ['tabular-nums'] },
   controls: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  foot: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
 })

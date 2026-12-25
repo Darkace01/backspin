@@ -32,6 +32,7 @@ import { useShade } from '../../lib/mode'
 import { prefs } from '../../lib/prefs'
 import { eraOf, Paint } from '../../lib/theme'
 import { useScrollTicks } from '../../lib/useScrollTicks'
+import { SpotifyCredit } from '../../components/Spotify'
 import { useShake } from '../../lib/useShake'
 
 const SEASON_CHOICES: SeasonChoice[] = ['all', ...SEASONS]
@@ -300,6 +301,7 @@ export default function Years() {
             {busy ? `${busy}…` : ''}
           </T>
         )}
+        {layout === 'list' && <SpotifyCredit />}
       </View>
       {layout === 'swipe' && list.length > 0 && <Crate key={`${year}-${season}-${scope}-${sort}`} tracks={list} count={CRATE} onNearEnd={loadMore} />}
     </View>

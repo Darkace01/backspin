@@ -5,6 +5,7 @@ import { actions, player, useApp, usePlayer } from '../lib/app'
 import { haptics } from '../lib/haptics'
 import { night, Paint, useTheme } from '../lib/theme'
 import { Cover } from './Cover'
+import { SpotifyIconLink } from './Spotify'
 import { IconButton, T } from './ui'
 
 export function Dock({ bottom }: { bottom: number }) {
@@ -69,7 +70,7 @@ function MiniPlayer() {
           router.push('/player')
         }}
       >
-        <Cover src={track.album.image} size={46} radius={23} />
+        <Cover src={track.album.image} size={46} />
         <View style={{ flex: 1 }}>
           <T kind="strong" numberOfLines={1}>
             {track.name}
@@ -79,8 +80,9 @@ function MiniPlayer() {
           </T>
         </View>
       </Pressable>
-      <IconButton name={playing ? 'pause' : 'play'} color={theme.ink} label={playing ? 'Pause' : 'Play'} onPress={player.toggle} />
-      <IconButton name="next" color={theme.ink} label="Next song" onPress={player.next} />
+      <SpotifyIconLink path={`track/${track.id}`} />
+      <IconButton name={playing ? 'pause' : 'play'} width={38} color={theme.ink} label={playing ? 'Pause' : 'Play'} onPress={player.toggle} />
+      <IconButton name="next" width={38} color={theme.ink} label="Next song" onPress={player.next} />
       <Animated.View style={[styles.miniBar, { backgroundColor: theme.pop }, bar]} />
     </Animated.View>
   )
@@ -89,7 +91,7 @@ function MiniPlayer() {
 const styles = StyleSheet.create({
   dock: { position: 'absolute', left: 10, right: 10, gap: 8 },
   toast: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 24, paddingLeft: 20, minHeight: 48 },
-  mini: { flexDirection: 'row', alignItems: 'center', borderRadius: 32, padding: 8, overflow: 'hidden', boxShadow: '0px 6px 20px rgba(0,0,0,0.28)' },
+  mini: { flexDirection: 'row', alignItems: 'center', borderRadius: 20, padding: 8, overflow: 'hidden', boxShadow: '0px 6px 20px rgba(0,0,0,0.28)' },
   miniMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 11 },
   miniBar: { position: 'absolute', left: 0, bottom: 0, height: 3 },
 })

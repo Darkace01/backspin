@@ -4,7 +4,6 @@ import Animated, { useAnimatedStyle, useFrameCallback, useReducedMotion, useShar
 import Svg, { Circle, Path } from 'react-native-svg'
 import { scheduleOnRN } from 'react-native-worklets'
 import { haptics } from '../lib/haptics'
-import { Cover } from './Cover'
 
 const { tick, thump } = haptics
 const DEGREES_PER_MS = 0.2
@@ -16,14 +15,12 @@ export function Vinyl({
   size,
   playing,
   accent,
-  cover,
   onScratch,
   onRelease,
 }: {
   size: number
   playing: boolean
   accent: string
-  cover?: string
   onScratch: (ms: number) => void
   onRelease: (ms: number) => void
 }) {
@@ -89,19 +86,8 @@ export function Vinyl({
             <Path d="M40 43.500h20M43 57.500h14" stroke="#1a1012" strokeWidth={1.4} opacity={0.55} />
             <Circle cx={50} cy={50} r={1.7} fill="#1a1012" />
           </Svg>
-          {cover && (
-            <View style={[styles.label, { inset: size * 0.31 }]}>
-              <Cover src={cover} size={size * 0.38} radius={size} />
-              <View style={[styles.spindle, { borderColor: accent }]} />
-            </View>
-          )}
         </Animated.View>
       </View>
     </GestureDetector>
   )
 }
-
-const styles = StyleSheet.create({
-  label: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
-  spindle: { position: 'absolute', width: 16, height: 16, borderRadius: 8, borderWidth: 4, backgroundColor: '#1a1012' },
-})

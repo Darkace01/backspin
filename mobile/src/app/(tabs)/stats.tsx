@@ -31,6 +31,7 @@ import type { Track } from '../../../../shared/types'
 import { ColumnChart, GrowBar, ListeningClock, useCountUp } from '../../components/Charts'
 import { Cover } from '../../components/Cover'
 import { PlaylistSheet, type PlaylistDraft } from '../../components/PlaylistSheet'
+import { SpotifyCredit, SpotifyLink, SpotifyLogo } from '../../components/Spotify'
 import { LostFavourites, Milestones, OnThisDay, Rail, SeasonCards, TeamUps, Tiles } from '../../components/StatCards'
 import { Button, Chips, Empty, GUTTER, painted, T } from '../../components/ui'
 import { actions, player, useApp } from '../../lib/app'
@@ -158,6 +159,7 @@ export default painted(paints.stats, function Stats() {
       <T kind="title" accessibilityRole="header">
         Your listening
       </T>
+      <SpotifyCredit />
       <Chips
         value={period}
         onChange={setPeriod}
@@ -220,6 +222,9 @@ export default painted(paints.stats, function Stats() {
                 Most played: <T kind="strong" color={paints.stats.second}>{stats.artists[0].name}</T>
               </T>
             )}
+            <View style={{ marginLeft: -12 }}>
+              <SpotifyLogo ground={paints.stats.pop} />
+            </View>
             <T kind="small" color={paints.stats.second}>
               Backspin
             </T>
@@ -393,6 +398,7 @@ export default painted(paints.stats, function Stats() {
 
 function RankRow({ item, index, share, value, cover, track }: { item: Ranked; index: number; share: number; value: string; cover: string | null | undefined; track?: Track }) {
   return (
+    <View style={styles.rankLine}>
     <Pressable
       disabled={!track}
       onPress={() => {
@@ -405,7 +411,7 @@ function RankRow({ item, index, share, value, cover, track }: { item: Ranked; in
       <T kind="heading" style={{ width: 34, fontSize: index === 0 ? 28 : 19, lineHeight: 36, textAlign: 'center' }}>
         {index + 1}
       </T>
-      {cover !== null && <Cover src={cover} size={index === 0 ? 64 : 46} radius={8} />}
+      {cover !== null && <Cover src={cover} size={index === 0 ? 64 : 46} />}
       <View style={{ flex: 1, gap: 3 }}>
         <T kind="strong" numberOfLines={1}>
           {item.name}
@@ -419,6 +425,8 @@ function RankRow({ item, index, share, value, cover, track }: { item: Ranked; in
       </View>
       <T style={{ fontVariant: ['tabular-nums'] }}>{value}</T>
     </Pressable>
+    {track && <SpotifyLink path={`track/${track.id}`} name={track.name} />}
+    </View>
   )
 }
 
@@ -433,5 +441,6 @@ const styles = StyleSheet.create({
   section: { gap: 12, paddingTop: 10 },
   note: { borderRadius: 26, padding: 18, gap: 4 },
   type: { borderRadius: 30, padding: 20, gap: 6 },
-  rank: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 7 },
+  rankLine: { flexDirection: 'row', alignItems: 'center' },
+  rank: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 7 },
 })

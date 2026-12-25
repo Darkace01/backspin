@@ -11,6 +11,7 @@ import { haptics } from '../lib/haptics'
 import { useTheme } from '../lib/theme'
 import { Cover } from './Cover'
 import { Equaliser } from './Equaliser'
+import { SpotifyLink } from './Spotify'
 import { GUTTER, Icon, IconButton, T } from './ui'
 
 export const ROW_HEIGHT = 70
@@ -125,7 +126,7 @@ export const TrackRow = memo(function TrackRow({
           onAccessibilityAction={(event) => (event.nativeEvent.actionName === 'like' ? like() : tape())}
           style={({ pressed }) => [styles.press, { opacity: pressed ? 0.6 : 1 }]}
         >
-          <Cover src={track.album.image} size={52} radius={8} />
+          <Cover src={track.album.image} size={52} />
           <View style={styles.main}>
             <View style={styles.line}>
               {current && <Equaliser playing={playing} color={accent} />}
@@ -135,13 +136,12 @@ export const TrackRow = memo(function TrackRow({
             </View>
             <T kind="small" muted numberOfLines={1}>
               {track.explicit ? 'E  ' : ''}
+              {detail ? `${detail} · ` : ''}
               {byline}
             </T>
           </View>
-          <T kind="small" muted style={{ fontVariant: ['tabular-nums'] }}>
-            {detail}
-          </T>
         </Pressable>
+        <SpotifyLink path={`track/${track.id}`} name={track.name} />
         {trailing ?? (
           <IconButton
             name="heart"

@@ -99,6 +99,8 @@ export function IconButton({
   color,
   outline,
   size = 22,
+  width = 44,
+  height = 44,
   disabled,
   onPress,
 }: {
@@ -107,6 +109,8 @@ export function IconButton({
   color?: string
   outline?: boolean
   size?: number
+  width?: number
+  height?: number
   disabled?: boolean
   onPress: () => void
 }) {
@@ -125,7 +129,7 @@ export function IconButton({
         haptics.tap()
         onPress()
       }}
-      style={[styles.iconButton, { opacity: disabled ? 0.35 : 1 }, press.style]}
+      style={[styles.iconButton, { width, height }, { opacity: disabled ? 0.35 : 1 }, press.style]}
     >
       <Icon name={name} color={color ?? theme.muted} size={size} outline={outline} />
     </AnimatedPressable>
@@ -307,7 +311,7 @@ export const GUTTER = 18
 
 const styles = StyleSheet.create({
   button: { minHeight: 48, paddingHorizontal: 20, borderRadius: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
-  iconButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  iconButton: { alignItems: 'center', justifyContent: 'center' },
   switcher: { flexDirection: 'row', borderRadius: 22, padding: 3 },
   switch: { minHeight: 38, paddingHorizontal: 18, borderRadius: 19, justifyContent: 'center' },
   bleed: { marginHorizontal: -GUTTER, flexGrow: 0 },
