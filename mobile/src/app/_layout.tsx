@@ -45,7 +45,7 @@ export default function RootLayout() {
   const shaking = usePlayer((s) => s.shuffle && s.queue.length > 1)
   useShakeAnywhere(shaking, () => {
     haptics.thump()
-    player.next()
+    actions.notify({ text: 'Want a different song?', action: { label: 'Next song', run: player.next } })
   })
   const ready = restored && (fontsReady || fontError !== null)
 

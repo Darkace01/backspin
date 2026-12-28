@@ -197,7 +197,7 @@ export function createPlayer(api: Api, notify: (text: string) => void) {
       const shuffle = !state.shuffle
       prefs.set('shuffle', shuffle ? 'on' : 'off')
       set({ shuffle })
-      notify(shuffle ? 'Shuffle is on. Shake your phone to change the song.' : 'Shuffle is off.')
+      notify(shuffle ? 'Shuffle is on. Shake your phone when you want a different song.' : 'Shuffle is off.')
       const current = state.queue[state.index]
       if (!current || state.queue.length < 2) return
       set(shuffle ? { queue: mixed(current, ordered), index: 0 } : inOrder(current))

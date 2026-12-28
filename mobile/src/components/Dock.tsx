@@ -42,6 +42,21 @@ export function ToastView() {
           </T>
         </Pressable>
       )}
+      {toast.action && (
+        <Pressable
+          onPress={() => {
+            haptics.tap()
+            actions.notify(null)
+            toast.action!.run()
+          }}
+          accessibilityRole="button"
+          style={styles.toastAction}
+        >
+          <T kind="strong" color={theme.bg} style={{ fontSize: 14, textDecorationLine: 'underline' }}>
+            {toast.action.label}
+          </T>
+        </Pressable>
+      )}
       <IconButton name="close" size={18} color={theme.bg} label="Dismiss" onPress={() => actions.notify(null)} />
     </Animated.View>
   )
@@ -91,6 +106,7 @@ function MiniPlayer() {
 const styles = StyleSheet.create({
   dock: { position: 'absolute', left: 10, right: 10, gap: 8 },
   toast: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 24, paddingLeft: 20, minHeight: 48 },
+  toastAction: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 8 },
   mini: { flexDirection: 'row', alignItems: 'center', borderRadius: 20, padding: 8, overflow: 'hidden', boxShadow: '0px 6px 20px rgba(0,0,0,0.28)' },
   miniMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 11 },
   miniBar: { position: 'absolute', left: 0, bottom: 0, height: 3 },

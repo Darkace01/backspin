@@ -32,6 +32,7 @@ export interface Platform {
 export interface Toast {
   text: string
   link?: string
+  action?: { label: string; run: () => void }
 }
 
 export interface HistoryFile {
@@ -88,7 +89,7 @@ export function createCore(platform: Platform) {
   const notify = (toast: Toast | null) => {
     clearTimeout(toastTimer)
     set({ toast })
-    if (toast) toastTimer = setTimeout(() => set({ toast: null }), toast.link ? 12_000 : 6_000)
+    if (toast) toastTimer = setTimeout(() => set({ toast: null }), toast.link || toast.action ? 12_000 : 6_000)
   }
 
   const setLiked = (liked: LikedTrack[]) => {

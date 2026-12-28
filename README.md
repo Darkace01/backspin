@@ -12,7 +12,7 @@ A music time machine for Spotify: browse by year and season, explore every song 
 - See every song by the artists you like, including the ones they only guest on.
 - Get listening stats: top artists, habits, streaks, milestones, team-ups and favourites you left behind.
 - Build a temporary mixtape or save a playlist to Spotify.
-- Turn on shuffle and shake the phone to change the song.
+- Turn on shuffle, shake the phone and tap Next song.
 - Light and dark mode, animation and vibration throughout.
 
 Playback goes through the Spotify app and needs Spotify Premium.

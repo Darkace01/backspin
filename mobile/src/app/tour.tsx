@@ -121,7 +121,7 @@ const PAGES: Page[] = [
   {
     theme: ERAS[4]!.theme,
     title: 'Shuffle with a shake',
-    body: 'Turn on shuffle in the player, then shake your phone to jump to another song. You can also swipe the cover to change song.',
+    body: 'Turn on shuffle in the player, then shake your phone and tap Next song. You can also swipe the cover to change song.',
     art: (beat) => <ShakeArt beat={beat} />,
   },
   {
